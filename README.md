@@ -124,14 +124,15 @@ El análisis se desarrolló como un flujo de trabajo reproducible:
 │
 └── README.md
 ```
-
 ## 🔁 Reproducibilidad
 
 Este proyecto fue diseñado como un flujo de trabajo completamente reproducible.
 
 Para ejecutar el análisis completo:
 
+```r
 source("R/Run_all.R")
+```
 
 Este script ejecuta de forma secuencial:
 
@@ -143,8 +144,9 @@ Este script ejecuta de forma secuencial:
 
 Una vez finalizado, se puede generar el reporte técnico en PDF con:
 
+```bash
 quarto render report/06_report.qmd
-
+```
 
 
 
