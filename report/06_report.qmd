@@ -1,0 +1,184 @@
+---
+title: "Análisis de la estructura de comunidades de peces en arrecifes coralinos mediante enfoques multivariados y modelos estadísticos"
+author: "Gabriel Santos"
+date: today
+lang: es
+format:
+  pdf:
+    fig-pos: "H"
+    keep-tex: false
+    number-sections: true
+    toc: true
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    lof: true
+    lot: true
+    fontsize: 11pt
+    geometry: margin=2.5cm
+    colorlinks: true
+    linkcolor: black
+    urlcolor: black
+    citecolor: black
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+## Introducción
+
+Los ecosistemas arrecifales representan uno de los sistemas marinos más diversos y funcionalmente complejos del planeta, proporcionando hábitats esenciales para una amplia variedad de organismos y desempeñando un papel clave en la estabilidad ecológica y los servicios ecosistémicos costeros (@fig-arrecife).
+
+![Ejemplo de ecosistema arrecifal](images/Reef%20fish%20diversity.jpg){#fig-arrecife fig-align="center" width="80%"}
+
+Este estudio se enfoca en la evaluación ecológica de dos sistemas arrecifales: **Alacranes Reef** y **Bajos del Norte Reef**, con el objetivo de analizar la estructura de la comunidad de peces y su relación con variables ambientales.
+
+Los datos fueron recolectados mediante técnicas de buceo SCUBA, permitiendo obtener información detallada sobre la abundancia y biomasa de peces en diferentes unidades de muestreo (transectos)(@fig-SCUBA).
+
+![Obtención de datos mediante buceo SCUBA en transectos submarinos](images/SCUBA%20survey%20marine%20ecology.jpg){#fig-SCUBA fig-align="center" width="80%"}
+
+## Objetivo
+
+Evaluar la estructura de la comunidad de peces y determinar la influencia de variables ambientales sobre:
+
+-   Composición de especies
+
+-   Riqueza
+
+-   Abundancia
+
+## Metodología
+
+### Preparación de datos
+
+Se realizó limpieza, validación y transformación de los datos, incluyendo:
+
+-   Eliminación de valores faltantes críticos
+
+-   Estandarización de variables
+
+-   Construcción de matriz de comunidad
+
+-   Transformación Hellinger
+
+### Análisis multivariado
+
+Se aplicaron métodos para evaluar la estructura de la comunidad:
+
+-   nMDS (Bray-Curtis)
+
+-   PERMANOVA
+
+-   PCA
+
+-   RDA y CCA
+
+-   Clustering jerárquico
+
+### Modelación estadística
+
+Se implementaron modelos GLM para evaluar efectos sobre:
+
+-   Riqueza (Poisson)
+
+-   Abundancia (Binomial Negativa)
+
+## Resultados
+
+### Estructura de la comunidad
+
+La matriz de comunidad estuvo compuesta por 88 sitios y 110 especies, presentando una alta proporción de ceros (84%), lo que indica una comunidad altamente dispersa y heterogénea. Este patrón sugiere una elevada beta diversidad, caracterizada por el reemplazo de especies entre sitios, posiblemente asociado a la variabilidad en microhábitats arrecifales.
+
+Tras el filtrado de especies raras (presencia \<10 sitios), se redujo la matriz a 46 especies, mejorando la estabilidad de los análisis multivariados sin comprometer los patrones generales.
+
+### nMDS
+
+La ordenación nMDS mostró una separación parcial de las comunidades según el gradiente de exposición (@fig-nmds). Las muestras de zonas *leeward* presentaron una mayor dispersión, indicando alta heterogeneidad interna, mientras que las de zonas *windward* se agruparon más estrechamente, reflejando comunidades más homogéneas.
+
+El valor de estrés (\> 0.2) indica que la representación bidimensional tiene limitaciones para capturar completamente las distancias ecológicas, lo que sugiere una estructura comunitaria compleja y posiblemente influenciada por múltiples gradientes ambientales.
+
+![Ordenación nMDS de la estructura de la comunidad de peces según el gradiente de exposición](../outputs/figures/fig_nmds.png){#fig-nmds fig-align="center" width="80%"}
+
+### PERMANOVA
+
+El análisis PERMANOVA evidenció diferencias significativas en la composición de la comunidad (p \< 0.001), explicando aproximadamente el 21% de la variación total (**R² = 0.2137**) (@tbl-permanova-general).
+
+Cabe resaltar que el análisis de dispersión fue signifitcativo (p \< 0.001). Esto indica que las diferencias detectadas por PERMANOVA están influenciadas no solo por cambios en la composición promedio, sino también por variaciones en la heterogeneidad interna de los grupos.
+
+```{r}
+#| label: tbl-permanova-general
+#| tbl-cap: "Resultados del análisis PERMANOVA sobre la composición de la comunidad"
+
+permanova_tab_gen <- read.csv("../outputs/tables/tabla_permanova_general.csv")
+
+knitr::kable(permanova_tab_gen)
+```
+
+Al evaluar los efectos individuales, la variable *side* fue el único factor significativo (p \< 0.001), explicando aproximadamente el 14% de la variación en la comunidad (**R² = 0.1435**). La variable *region* no mostró un efecto significativo (@tbl-permanova).
+
+```{r}
+#| label: tbl-permanova
+#| tbl-cap: "Resultados del análisis PERMANOVA para efectos individuales de las variables explicativas"
+
+permanova_tab <- read.csv("../outputs/tables/tabla_permanova.csv")
+
+knitr::kable(permanova_tab)
+```
+
+### GLM-Riqueza de especies
+
+La riqueza de especies varió moderadamente entre categorías del gradiente de exposición (@fig-glm-riqueza), con valores más altos en zonas *leeward*, intermedios en *bajos* y menores en zonas *windward*.
+
+![Variación de la riqueza de especies en función del gradiente de exposición](../outputs/figures/fig_riqueza.png){#fig-glm-riqueza fig-align="center" width="80%"}
+
+El modelo de Poisson confirmó estas diferencias, evidenciando una reducción significativa en zonas *windward* (\~24%), mientras que en zonas *leeward* se observó un leve incremento (\~9%), aunque este no fue estadísticamente significativo (@tbl-glm-riqueza).
+
+```{r}
+#| label: tbl-glm-riqueza
+#| tbl-cap: "Coeficientes del modelo GLM (Poisson) para riqueza de especies"
+
+tabla_riqueza <- read.csv("../outputs/tables/tabla_glm_riqueza.csv")
+
+knitr::kable(tabla_riqueza)
+```
+
+### GLM-Abundancia total
+
+La abundancia total mostró diferencias marcadas entre categorías (@fig-glm-abundancia), con valores significativamente mayores en zonas *leeward*, intermedios en *bajos* y menores en zonas *windward*.
+
+![Efecto del gradiente de exposición sobre la abundancia total estimado mediante GLM](../outputs/figures/fig_abundancia.png){#fig-glm-abundancia fig-align="center" width="75%"}
+
+El modelo binomial negativo confirmó estas diferencias, evidenciando un incremento significativo en *leeward* (\~93%) y una reducción en *windward* (\~51%) (@tbl-glm-abundancia).
+
+```{r}
+#| label: tbl-glm-abundancia
+#| tbl-cap: "Coeficientes del modelo binomial negativo para abundancia total"
+
+tabla_abund <- read.csv("../outputs/tables/tabla_glm_abundancia.csv")
+
+knitr::kable(tabla_abund)
+```
+
+## Discusión
+
+Los resultados evidencian que la estructura de la comunidad arrecifal está fuertemente influenciada por el gradiente de exposición (*side*), más que por diferencias regionales.
+
+Aunque la riqueza de especies se mantuvo relativamente constante, la abundancia mostró variaciones marcadas, lo que sugiere que los cambios en la comunidad están asociados principalmente a la dominancia y no a la presencia/ausencia de especies.
+
+Las zonas *leeward*, caracterizadas por condiciones más protegidas, favorecen una mayor abundancia y agregaciones de organismos, mientras que las zonas *windward*, expuestas a mayor energía del oleaje, presentan comunidades más homogéneas y con menor biomasa.
+
+La alta dispersión observada en el nMDS y el elevado valor de estrés reflejan una estructura comunitaria compleja, posiblemente influenciada por múltiples factores ambientales no incluidos en el análisis.
+
+En conjunto, estos resultados indican que la heterogeneidad ambiental a escala local juega un papel clave en la organización de las comunidades arrecifales.
+
+## Conclusiones
+
+-   La estructura de la comunidad difiere significativamente según el gradiente de exposición.
+
+-   La variable *side* es el principal factor que explica las diferencias en composición y abundancia.
+
+-   La riqueza de especies se mantiene relativamente estable, mientras que la abundancia varía significativamente.
+
+-   Las zonas *leeward* favorecen mayores abundancias y heterogeneidad, mientras que las zonas *windward* presentan condiciones más restrictivas.
+
+-   La comunidad presenta alta heterogeneidad espacial y una estructura compleja, característica de ecosistemas arrecifales.
